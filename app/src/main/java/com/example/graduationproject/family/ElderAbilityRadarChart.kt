@@ -20,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -33,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.graduationproject.ui.theme.FitCareVisualTokens
 import com.example.graduationproject.ui.theme.GraduationProjectTheme
 import kotlin.math.cos
 import kotlin.math.min
@@ -43,9 +43,9 @@ data class ElderAbilityMetric(
     val value: Float
 )
 
-private val RadarPurple = Color(0xFF6C4BA5)
-private val RadarGrid = Color(0xFFD9D1E7)
-private val RadarText = Color(0xFF4E4658)
+private val RadarPurple = FitCareVisualTokens.FamilyAccent
+private val RadarGrid = FitCareVisualTokens.PaleBlue
+private val RadarText = FitCareVisualTokens.TextSecondary
 
 @Composable
 fun ElderAbilityRadarChart(
@@ -95,7 +95,7 @@ fun ElderAbilityRadarChart(
 private fun RadarNoData(modifier: Modifier) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = Color(0xFFF3EFF9),
+        color = FitCareVisualTokens.SurfaceCream,
         shape = RoundedCornerShape(18.dp)
     ) {
         Column(

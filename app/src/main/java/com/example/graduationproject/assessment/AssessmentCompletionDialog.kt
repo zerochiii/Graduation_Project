@@ -72,6 +72,21 @@ private val AssessmentSpeechBubbleShape = SpeechBubbleShape(
 
 @Composable
 internal fun AssessmentCompletionDialog(onAcknowledge: () -> Unit) {
+    FitCareCompletionDialog(
+        title = ASSESSMENT_COMPLETION_NOTICE_TITLE,
+        body = ASSESSMENT_COMPLETION_NOTICE_BODY,
+        actionLabel = ASSESSMENT_COMPLETION_NOTICE_ACTION,
+        onAcknowledge = onAcknowledge
+    )
+}
+
+@Composable
+internal fun FitCareCompletionDialog(
+    title: String,
+    body: String,
+    actionLabel: String,
+    onAcknowledge: () -> Unit
+) {
     Dialog(
         onDismissRequest = {},
         properties = DialogProperties(
@@ -89,6 +104,9 @@ internal fun AssessmentCompletionDialog(onAcknowledge: () -> Unit) {
         ) {
             AssessmentCompletionDialogCard(
                 availableHeight = maxHeight,
+                title = title,
+                body = body,
+                actionLabel = actionLabel,
                 onAcknowledge = onAcknowledge
             )
         }
@@ -98,6 +116,9 @@ internal fun AssessmentCompletionDialog(onAcknowledge: () -> Unit) {
 @Composable
 private fun AssessmentCompletionDialogCard(
     availableHeight: Dp,
+    title: String,
+    body: String,
+    actionLabel: String,
     onAcknowledge: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -150,7 +171,7 @@ private fun AssessmentCompletionDialogCard(
             Spacer(Modifier.height(sectionSpacing))
 
             Text(
-                text = ASSESSMENT_COMPLETION_NOTICE_TITLE,
+                text = title,
                 color = DialogTitle,
                 fontSize = if (compactLayout) 32.sp else 38.sp,
                 lineHeight = if (compactLayout) 40.sp else 46.sp,
@@ -161,7 +182,7 @@ private fun AssessmentCompletionDialogCard(
             Spacer(Modifier.height(if (compactLayout) 10.dp else 14.dp))
 
             Text(
-                text = ASSESSMENT_COMPLETION_NOTICE_BODY,
+                text = body,
                 color = DialogBody,
                 fontSize = if (compactLayout) 18.sp else 21.sp,
                 lineHeight = if (compactLayout) 27.sp else 31.sp,
@@ -171,13 +192,19 @@ private fun AssessmentCompletionDialogCard(
 
             Spacer(Modifier.height(if (compactLayout) 18.dp else 24.dp))
 
-            AssessmentCompletionButton(onClick = onAcknowledge)
+            AssessmentCompletionButton(
+                label = actionLabel,
+                onClick = onAcknowledge
+            )
         }
     }
 }
 
 @Composable
-private fun AssessmentCompletionButton(onClick: () -> Unit) {
+private fun AssessmentCompletionButton(
+    label: String,
+    onClick: () -> Unit
+) {
     val buttonShape = RoundedCornerShape(50)
     Box(
         modifier = Modifier
@@ -201,7 +228,7 @@ private fun AssessmentCompletionButton(onClick: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = ASSESSMENT_COMPLETION_NOTICE_ACTION,
+            text = label,
             color = Color.White,
             fontSize = 24.sp,
             lineHeight = 30.sp,
@@ -212,7 +239,7 @@ private fun AssessmentCompletionButton(onClick: () -> Unit) {
 }
 
 @Composable
-private fun AssessmentCompletionMedal(modifier: Modifier = Modifier) {
+internal fun AssessmentCompletionMedal(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
         val centerX = size.width / 2f
         val scale = (size.height / 174.dp.toPx()).coerceAtMost(size.width / 330.dp.toPx())
@@ -376,6 +403,9 @@ private fun AssessmentCompletionDialogPreview() {
         ) {
             AssessmentCompletionDialogCard(
                 availableHeight = maxHeight,
+                title = ASSESSMENT_COMPLETION_NOTICE_TITLE,
+                body = ASSESSMENT_COMPLETION_NOTICE_BODY,
+                actionLabel = ASSESSMENT_COMPLETION_NOTICE_ACTION,
                 onAcknowledge = {}
             )
         }
