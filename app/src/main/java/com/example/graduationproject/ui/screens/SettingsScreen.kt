@@ -53,15 +53,18 @@ import com.example.graduationproject.profile.DEFAULT_PROFILE_AVATAR_COLOR_ID
 import com.example.graduationproject.profile.DEFAULT_PROFILE_AVATAR_ID
 import com.example.graduationproject.profile.AvatarSource
 import com.example.graduationproject.ui.components.ProfileAvatar
+import com.example.graduationproject.ui.theme.FitCareVisualTokens
 import com.example.graduationproject.ui.theme.GraduationProjectTheme
 import com.example.graduationproject.ui.theme.scaledSp
 
-internal val SettingsBeigeBg = Color(0xFFFDFCF9)
-internal val SettingsPrimaryPeach = Color(0xFFFF8A65)
-internal val SettingsSecondaryTeal = Color(0xFF4DB6AC)
-internal val SettingsTextMain = Color(0xFF201A18)
-internal val SettingsTextSub = Color(0xFF5D5D5D)
+internal val SettingsBeigeBg = FitCareVisualTokens.Canvas
+internal val SettingsPrimaryPeach = FitCareVisualTokens.BrandOrange
+internal val SettingsSecondaryTeal = FitCareVisualTokens.SupportTeal
+internal val SettingsTextMain = FitCareVisualTokens.TextPrimary
+internal val SettingsTextSub = FitCareVisualTokens.TextSecondary
 internal val SettingsErrorRed = Color(0xFFD32F2F)
+internal val SettingsFamilyAccent = FitCareVisualTokens.FamilyAccent
+internal val SettingsFamilyContainer = FitCareVisualTokens.FamilyContainer
 internal val SettingsCardRadius = 24.dp
 internal val SettingsPagePadding = 20.dp
 internal val SettingsSectionSpacing = 16.dp
@@ -165,12 +168,16 @@ fun SettingsScreen(
             contentPadding = PaddingValues(horizontal = SettingsPagePadding, vertical = SettingsSectionSpacing),
             verticalArrangement = Arrangement.spacedBy(SettingsSectionSpacing)
         ) {
-            item {
-                Text(
-                    if (isFamilyAccount) "管理家屬帳號與應用程式設定" else "打造屬於你的社群形象與使用體驗",
-                    fontSize = 16.scaledSp(),
-                    color = SettingsTextSub
-                )
+            if (isFamilyAccount) {
+                item { FamilySettingsRoleBanner(avatarSource, avatarColorId, displayName) }
+            } else {
+                item {
+                    Text(
+                        "打造屬於你的社群形象與使用體驗",
+                        fontSize = 16.scaledSp(),
+                        color = SettingsTextSub
+                    )
+                }
             }
             if (!isFamilyAccount) {
                 item { SettingsSectionTitle("個人資料") }
@@ -220,17 +227,16 @@ fun SettingsScreen(
                 }
 
                 item { SettingsSectionTitle("社群設定") }
-            } else {
-                item { SettingsSectionTitle("應用程式設定") }
-            }
-            item {
-                SettingsCard {
-                    SettingsNavigationRow(
-                        icon = Icons.Rounded.Groups,
-                        title = "社群顯示設定",
-                        subtitle = "管理在社群中的顯示內容",
-                        onClick = onNavigateToCommunityVisibility
-                    )
+                item {
+                    SettingsCard {
+                        SettingsNavigationRow(
+                            icon = Icons.Rounded.Groups,
+                            title = "社群顯示設定",
+                            subtitle = "管理在社群中的顯示內容",
+                            iconTint = SettingsPrimaryPeach,
+                            onClick = onNavigateToCommunityVisibility
+                        )
+                    }
                 }
             }
 
@@ -262,6 +268,7 @@ fun SettingsScreen(
                         icon = Icons.Rounded.AccountCircle,
                         title = "帳號資訊",
                         subtitle = if (isFamilyAccount) "家屬帳號" else "查看基本識別資訊",
+                        iconTint = if (isFamilyAccount) SettingsFamilyAccent else SettingsPrimaryPeach,
                         onClick = onNavigateToAccountInfo
                     )
                     SettingsDivider()
@@ -276,6 +283,52 @@ fun SettingsScreen(
                 }
             }
             item { Spacer(Modifier.height(8.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun FamilySettingsRoleBanner(
+    avatarSource: AvatarSource,
+    avatarColorId: String,
+    displayName: String
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 18.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ProfileAvatar(
+                avatarSource = avatarSource,
+                avatarColorId = avatarColorId,
+                size = 62.dp,
+                contentDescription = "家屬帳號頭像"
+            )
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    displayName.ifBlank { "家屬" },
+                    fontSize = 20.scaledSp(),
+                    fontWeight = FontWeight.Bold,
+                    color = SettingsTextMain
+                )
+                Spacer(Modifier.height(7.dp))
+                Surface(shape = RoundedCornerShape(50), color = SettingsFamilyContainer) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Rounded.Groups, null, tint = SettingsFamilyAccent, modifier = Modifier.size(17.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text("家屬帳號", fontSize = 14.scaledSp(), fontWeight = FontWeight.Bold, color = SettingsFamilyAccent)
+                    }
+                }
+            }
         }
     }
 }
@@ -410,15 +463,38 @@ internal fun SettingsIconContainer(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Settings - Elder", showBackground = true)
 @Composable
-private fun SettingsScreenPreview() {
+private fun ElderSettingsScreenPreview() {
     GraduationProjectTheme {
         SettingsScreen(
             accountId = 1,
             avatarId = DEFAULT_PROFILE_AVATAR_ID,
             avatarColorId = DEFAULT_PROFILE_AVATAR_COLOR_ID,
             displayName = "王小明",
+            onNavigateToAvatarPicker = {},
+            onNavigateToDisplayName = {},
+            onNavigateToCommunityVisibility = {},
+            onNavigateToProfileSummary = {},
+            onNavigateToFamilyBinding = {},
+            onNavigateToSwitchAccount = {},
+            onNavigateToAccountInfo = {},
+            onNavigateToLogout = {},
+            onNavigateBack = {}
+        )
+    }
+}
+
+@Preview(name = "Settings - Family", showBackground = true)
+@Composable
+private fun FamilySettingsScreenPreview() {
+    GraduationProjectTheme {
+        SettingsScreen(
+            accountId = 2,
+            accountRole = "family",
+            avatarId = DEFAULT_PROFILE_AVATAR_ID,
+            avatarColorId = DEFAULT_PROFILE_AVATAR_COLOR_ID,
+            displayName = "林小姐",
             onNavigateToAvatarPicker = {},
             onNavigateToDisplayName = {},
             onNavigateToCommunityVisibility = {},

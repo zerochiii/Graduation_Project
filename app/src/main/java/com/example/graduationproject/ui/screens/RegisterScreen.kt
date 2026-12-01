@@ -15,9 +15,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Elderly
 import androidx.compose.material.icons.rounded.Error
-import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -37,6 +35,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.graduationproject.ui.components.ScaleButton
+import com.example.graduationproject.family.FamilyRoleIllustration
+import com.example.graduationproject.ui.theme.FitCareVisualTokens
 import com.example.graduationproject.ui.theme.GraduationProjectTheme
 import com.example.graduationproject.ui.util.SingleActionGuard
 import kotlinx.coroutines.delay
@@ -49,12 +49,12 @@ fun String.isValidEmail(): Boolean =
 fun String.isValidPhone(): Boolean =
     this.all { it.isDigit() } && (this.length == 10 || this.length == 9)
 
-private val BeigeBg = Color(0xFFFDFCF9)
-private val PrimaryPeach = Color(0xFFFF8A65)
-private val SecondaryTeal = Color(0xFF4DB6AC)
-private val TextMain = Color(0xFF201A18)
-private val RegistrationPurple = Color(0xFF5B3F8C)
-private val RegistrationPurpleLight = Color(0xFFF1ECFA)
+private val BeigeBg = FitCareVisualTokens.Canvas
+private val PrimaryPeach = FitCareVisualTokens.BrandOrange
+private val SecondaryTeal = FitCareVisualTokens.SupportTeal
+private val TextMain = FitCareVisualTokens.TextPrimary
+private val RegistrationPurple = FitCareVisualTokens.FamilyAccent
+private val RegistrationPurpleLight = FitCareVisualTokens.FamilyContainer
 
 enum class RegistrationRole(
     val wireValue: String,
@@ -97,10 +97,16 @@ internal fun RegistrationRoleSelector(
         Spacer(Modifier.height(12.dp))
         RegistrationRole.entries.forEachIndexed { index, role ->
             val selected = role == selectedRole
+            val roleAccent = if (role == RegistrationRole.ELDER) PrimaryPeach else RegistrationPurple
+            val roleContainer = if (role == RegistrationRole.ELDER) {
+                FitCareVisualTokens.SurfaceCream
+            } else {
+                RegistrationPurpleLight
+            }
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 86.dp)
+                    .heightIn(min = 104.dp)
                     .selectable(
                         selected = selected,
                         role = Role.RadioButton,
@@ -111,11 +117,11 @@ internal fun RegistrationRoleSelector(
                     },
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = if (selected) RegistrationPurpleLight else Color.White
+                    containerColor = if (selected) roleContainer else FitCareVisualTokens.SurfaceElevated
                 ),
                 border = BorderStroke(
                     width = if (selected) 2.dp else 1.dp,
-                    color = if (selected) RegistrationPurple else TextMain.copy(alpha = 0.14f)
+                    color = if (selected) roleAccent else TextMain.copy(alpha = 0.14f)
                 ),
                 elevation = CardDefaults.cardElevation(defaultElevation = if (selected) 1.dp else 0.dp)
             ) {
@@ -123,36 +129,29 @@ internal fun RegistrationRoleSelector(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = if (selected) RegistrationPurple else RegistrationPurpleLight
-                    ) {
-                        Icon(
-                            imageVector = if (role == RegistrationRole.ELDER) Icons.Rounded.Elderly else Icons.Rounded.Groups,
-                            contentDescription = null,
-                            tint = if (selected) Color.White else RegistrationPurple,
-                            modifier = Modifier.padding(11.dp).size(28.dp)
-                        )
-                    }
+                    FamilyRoleIllustration(
+                        family = role == RegistrationRole.FAMILY,
+                        modifier = Modifier.size(74.dp)
+                    )
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
                             role.title,
                             fontSize = 19.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (selected) RegistrationPurple else TextMain
+                            color = if (selected) roleAccent else TextMain
                         )
                         Spacer(Modifier.height(3.dp))
                         Text(
                             role.description,
                             fontSize = 14.sp,
-                            color = if (selected) RegistrationPurple.copy(alpha = 0.82f) else TextMain.copy(alpha = 0.68f)
+                            color = if (selected) roleAccent.copy(alpha = 0.88f) else TextMain.copy(alpha = 0.68f)
                         )
                     }
                     RadioButton(
                         selected = selected,
                         onClick = null,
-                        colors = RadioButtonDefaults.colors(selectedColor = RegistrationPurple)
+                        colors = RadioButtonDefaults.colors(selectedColor = roleAccent)
                     )
                 }
             }
@@ -220,10 +219,11 @@ fun VerificationCodeInput(
 
 @Composable
 fun RegisterScreen(
+    initialRole: RegistrationRole = defaultRegistrationRole(),
     onNavigateBackToLogin: () -> Unit = {},
     onRegisterSuccess: () -> Unit = {}
 ) {
-    var selectedRole by rememberSaveable { mutableStateOf(defaultRegistrationRole()) }
+    var selectedRole by rememberSaveable(initialRole) { mutableStateOf(initialRole) }
     var name by remember { mutableStateOf("") }
     var account by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
@@ -324,32 +324,9 @@ fun RegisterScreen(
             )
 
             AnimatedVisibility(visible = selectedRole == RegistrationRole.FAMILY) {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 14.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    color = RegistrationPurpleLight
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Info,
-                            contentDescription = null,
-                            tint = RegistrationPurple,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        Text(
-                            text = FAMILY_REGISTRATION_UNAVAILABLE_MESSAGE,
-                            color = TextMain,
-                            fontSize = 15.sp,
-                            lineHeight = 22.sp
-                        )
-                    }
-                }
+                FamilyRegistrationUnavailableNotice(
+                    modifier = Modifier.padding(top = 14.dp)
+                )
             }
 
             Spacer(modifier = Modifier.height(28.dp))
@@ -629,6 +606,34 @@ fun RegisterScreen(
     }
 }
 
+@Composable
+private fun FamilyRegistrationUnavailableNotice(modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = RegistrationPurpleLight
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Info,
+                contentDescription = null,
+                tint = RegistrationPurple,
+                modifier = Modifier.size(24.dp)
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = FAMILY_REGISTRATION_UNAVAILABLE_MESSAGE,
+                color = TextMain,
+                fontSize = 15.sp,
+                lineHeight = 22.sp
+            )
+        }
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
 fun RegisterScreenPreview() {
@@ -653,6 +658,28 @@ private fun RegistrationRoleFamilyPreview() {
     GraduationProjectTheme {
         Box(Modifier.background(BeigeBg).padding(20.dp)) {
             RegistrationRoleSelector(RegistrationRole.FAMILY, {})
+        }
+    }
+}
+
+@Preview(name = "Registration Family - Unavailable", showBackground = true, widthDp = 390)
+@Composable
+private fun RegistrationFamilyUnavailablePreview() {
+    GraduationProjectTheme {
+        Column(
+            modifier = Modifier
+                .background(BeigeBg)
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            RegistrationRoleSelector(RegistrationRole.FAMILY, {})
+            FamilyRegistrationUnavailableNotice()
+            ScaleButton(
+                onClick = {},
+                text = "家屬註冊尚未開放",
+                enabled = false,
+                contentDescription = "註冊帳號按鈕"
+            )
         }
     }
 }
